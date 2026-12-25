@@ -153,7 +153,6 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
   const [editBirth, setEditBirth] = useState('')
 
   const load = useCallback(async () => {
-    setLoading(true)
     try {
       const res = await fetch(`/api/drivers/${id}`)
       if (!res.ok) return

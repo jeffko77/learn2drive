@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { denyUnauthorized } from '@/lib/auth'
 
 export async function GET(req: NextRequest) {
+  const denied = denyUnauthorized(req)
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const driverId = searchParams.get('driverId')
@@ -22,6 +26,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = denyUnauthorized(req)
+  if (denied) return denied
+
   try {
     const { driverId, score, total, topic } = await req.json()
     const resolvedDriverId = driverId || (await prisma.driver.findFirst({ orderBy: { createdAt: 'asc' }, select: { id: true } }))?.id

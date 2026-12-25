@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { denyUnauthorized } from '@/lib/auth'
 
 type Params = { params: Promise<{ id: string }> }
 
 export async function POST(req: NextRequest, { params }: Params) {
+  const denied = denyUnauthorized(req)
+  if (denied) return denied
+
   try {
     const { id: driverId } = await params
     const { skillId, status, notes, feedback } = await req.json()

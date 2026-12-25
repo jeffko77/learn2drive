@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { denyUnauthorized } from '@/lib/auth'
 
 export async function GET(req: NextRequest) {
+  const denied = denyUnauthorized(req)
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const topic = searchParams.get('topic')
