@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { teachingNotesByTitle } from '@/lib/training-phases'
+import { denyUnauthorized } from '@/lib/auth'
 
 type Params = { params: Promise<{ id: string }> }
 
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(req: NextRequest, { params }: Params) {
+  const denied = denyUnauthorized(req)
+  if (denied) return denied
+
   try {
     const { id } = await params
     const driver = await prisma.driver.findUnique({
@@ -61,6 +65,9 @@ export async function GET(_req: NextRequest, { params }: Params) {
 }
 
 export async function PATCH(req: NextRequest, { params }: Params) {
+  const denied = denyUnauthorized(req)
+  if (denied) return denied
+
   try {
     const { id } = await params
     const body = await req.json()
@@ -78,7 +85,10 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, { params }: Params) {
+  const denied = denyUnauthorized(req)
+  if (denied) return denied
+
   try {
     const { id } = await params
     await prisma.driver.delete({ where: { id } })

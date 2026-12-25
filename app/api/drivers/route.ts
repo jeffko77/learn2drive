@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { trainingPhases } from '@/lib/training-phases'
+import { denyUnauthorized } from '@/lib/auth'
 
-export async function GET() {
+export async function GET(req: Request) {
+  const denied = denyUnauthorized(req)
+  if (denied) return denied
+
   try {
     const drivers = await prisma.driver.findMany({ orderBy: { createdAt: 'desc' } })
     const result = await Promise.all(drivers.map(async (driver) => {
@@ -30,6 +34,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = denyUnauthorized(req)
+  if (denied) return denied
+
   try {
     const { name, birthDate, startDate } = await req.json()
     if (!name || !birthDate) {

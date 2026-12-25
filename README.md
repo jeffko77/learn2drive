@@ -30,6 +30,8 @@ cp .env.example .env
 #   DATABASE_URL  = pooled host (contains `-pooler`)
 #   DIRECT_URL    = same credentials with `-pooler` removed from the hostname
 
+#   APP_PASSWORD  = the password everyone uses to open the app (any username works)
+
 # 3. Run database migrations
 npx prisma migrate deploy
 
